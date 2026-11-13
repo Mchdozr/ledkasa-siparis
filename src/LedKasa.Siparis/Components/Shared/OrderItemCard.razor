@@ -1,28 +1,59 @@
-<MudPaper Class="lk-card pa-4 mb-3" Elevation="0">
-    <div class="lk-item-lines">
-        <div class="lk-item-line">
+<MudPaper Class="lk-card lk-line-preview mb-3" Elevation="0">
+    <div class="lk-line-preview-main">
+        <div class="lk-line-preview-title">
             <span>Ürün</span>
             <strong>@(string.IsNullOrWhiteSpace(Item.ProductName) ? "Ürün" : Item.ProductName)</strong>
         </div>
-        <div class="lk-item-line">
-            <span>Ölçü</span>
-            <strong>@DisplayNames.Size(Item.WidthCm, Item.HeightCm, Item.DepthCm)</strong>
+        <div class="lk-line-preview-facts">
+            <div>
+                <span>Ölçü</span>
+                <strong>@DisplayNames.Size(Item.WidthCm, Item.HeightCm, Item.DepthCm)</strong>
+            </div>
+            <div>
+                <span>Yön</span>
+                <strong>@DisplayNames.Side(Item.Side)</strong>
+            </div>
+            <div>
+                <span>Adet</span>
+                <strong>@Item.Quantity</strong>
+            </div>
+            <div class="lk-line-preview-status">
+                <span>Süreç</span>
+                <StatusChip Status="Item.Status" />
+            </div>
         </div>
-        <div class="lk-item-line">
-            <span>Yön</span>
-            <strong>@DisplayNames.Side(Item.Side)</strong>
-        </div>
-        <div class="lk-item-line">
-            <span>Adet</span>
-            <strong>@Item.Quantity</strong>
-        </div>
+        @if (!string.IsNullOrWhiteSpace(Item.Note))
+        {
+            <div class="lk-line-preview-note">
+                <span>Not</span>
+                <p>@Item.Note</p>
+            </div>
+        }
+        <AuthorizeView Policy="@Policies.OrdersChangeStatus">
+            @if (Item.AllowedNextStatuses.Count == 0)
+            {
+                <p class="lk-line-preview-lock">Bu kalemin durumu kilitli.</p>
+            }
+        </AuthorizeView>
     </div>
-    @if (!string.IsNullOrWhiteSpace(Item.Note))
-    {
-        <MudText Typo="Typo.caption" Class="mt-2">@Item.Note</MudText>
-    }
+    <AuthorizeView Policy="@Policies.OrdersChangeStatus">
+        @if (Item.AllowedNextStatuses.Count > 0)
+        {
+            <div class="lk-line-preview-actions">
+                @foreach (var next in Item.AllowedNextStatuses)
+                {
+                    <MudButton Variant="Variant.Filled"
+                               Color="@(next == OrderStatus.Iptal ? Color.Error : Color.Primary)"
+                               OnClick="() => OnChangeStatus.InvokeAsync(next)">
+                        @DisplayNames.Status(next)
+                    </MudButton>
+                }
+            </div>
+        }
+    </AuthorizeView>
 </MudPaper>
 
 @code {
     [Parameter, EditorRequired] public OrderItemDto Item { get; set; } = default!;
+    [Parameter] public EventCallback<OrderStatus> OnChangeStatus { get; set; }
 }

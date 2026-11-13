@@ -99,5 +99,7 @@ public sealed class OrderItemDto
     public int DepthCm { get; init; }
     public int Quantity { get; init; }
     public PanelSide Side { get; init; }
+    public OrderStatus Status { get; init; }
+    public IReadOnlyList<OrderStatus> AllowedNextStatuses { get; init; } = [];
     public string? Note { get; init; }
 }

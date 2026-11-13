@@ -14,6 +14,7 @@ public interface IOrderService
     Task<int> CreateAsync(OrderDraft draft, CancellationToken cancellationToken = default);
     Task UpdateAsync(int id, OrderDraft draft, DateTime rowVersion, CancellationToken cancellationToken = default);
     Task ChangeStatusAsync(int id, OrderStatus next, DateTime rowVersion, CancellationToken cancellationToken = default);
+    Task ChangeItemStatusAsync(int orderId, int itemId, OrderStatus next, DateTime rowVersion, CancellationToken cancellationToken = default);
     Task DeleteAsync(int id, DateTime rowVersion, CancellationToken cancellationToken = default);
     Task<PersonSuggestions> ListPersonSuggestionsAsync(CancellationToken cancellationToken = default);
 }
@@ -141,6 +142,25 @@ internal sealed class OrderService : IOrderService
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task ChangeItemStatusAsync(int orderId, int itemId, OrderStatus next, DateTime rowVersion, CancellationToken cancellationToken = default)
+    {
+        await using var db = _dbFactory.CreateDbContext();
+        var order = await LoadTrackedAsync(db, orderId, cancellationToken);
+        db.SetOriginalRowVersion(order, rowVersion);
+        var item = order.Items.FirstOrDefault(line => line.Id == itemId)
+            ?? throw new DomainException("Kalem bulunamadı.");
+        var previous = item.Status;
+        var previousOrder = order.Status;
+        order.TransitionItem(item, next, _currentUser.UserId);
+        AddAudit(
+            db,
+            "OrderItemStatusChanged",
+            "OrderItem",
+            item.Id.ToString(),
+            $"{DisplayNames.Status(previous)} → {DisplayNames.Status(next)}; sipariş {DisplayNames.Status(previousOrder)} → {DisplayNames.Status(order.Status)}");
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteAsync(int id, DateTime rowVersion, CancellationToken cancellationToken = default)
     {
         if (!_currentUser.CanDeleteOrders)
@@ -238,6 +258,8 @@ internal sealed class OrderService : IOrderService
                 DepthCm = i.DepthCm,
                 Quantity = i.Quantity,
                 Side = i.Side,
+                Status = i.Status,
+                AllowedNextStatuses = OrderStatusTransitions.AllowedFrom(i.Status),
                 Note = i.Note
             }).ToList()
         };

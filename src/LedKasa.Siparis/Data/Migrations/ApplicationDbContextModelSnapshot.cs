@@ -91,7 +91,6 @@ namespace LedKasa.Siparis.Data.Migrations
                     b.Property<int>("DeliveryPlace")
                         .HasColumnType("int");
 
-
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
@@ -166,6 +165,11 @@ namespace LedKasa.Siparis.Data.Migrations
 
                     b.Property<int>("Side")
                         .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int>("WidthCm")
                         .HasColumnType("int");

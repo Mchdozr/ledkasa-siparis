@@ -42,44 +42,36 @@ else
     </PageHeader>
 
     <MudGrid Spacing="3">
-        <MudItem xs="12" md="8">
-            <MudPaper Class="lk-card pa-4 mb-4" Elevation="0">
-                <div class="lk-kv">
-                    <span>Sipariş tarihi</span><strong>@TurkeyTime.FormatDate(_order.OrderDate)</strong>
-                    <span>Teslim tarihi</span><strong>@TurkeyTime.FormatDate(_order.DeliveryDate)</strong>
-                    <span>Teslim yeri</span><strong>@DisplayNames.Place(_order.DeliveryPlace)</strong>
-                    <span>Durum</span><StatusChip Status="_order.Status" />
-                    <span>Not</span><strong>@(_order.Notes ?? "—")</strong>
+        <MudItem xs="12">
+            <MudPaper Class="lk-card lk-order-summary mb-4" Elevation="0">
+                <div class="lk-order-facts">
+                    <div>
+                        <span>Sipariş tarihi</span>
+                        <strong>@TurkeyTime.FormatDate(_order.OrderDate)</strong>
+                    </div>
+                    <div>
+                        <span>Teslim tarihi</span>
+                        <strong>@TurkeyTime.FormatDate(_order.DeliveryDate)</strong>
+                    </div>
+                    <div>
+                        <span>Teslim yeri</span>
+                        <strong>@DisplayNames.Place(_order.DeliveryPlace)</strong>
+                    </div>
+                    <div class="lk-order-status">
+                        <span>Durum</span>
+                        <StatusChip Status="_order.Status" />
+                    </div>
+                </div>
+                <div class="lk-order-note">
+                    <span>Not</span>
+                    <p>@(_order.Notes ?? "—")</p>
                 </div>
             </MudPaper>
 
             @foreach (var item in _order.Items)
             {
-                <OrderItemCard Item="item" />
+                <OrderItemCard Item="item" OnChangeStatus="next => ChangeItemStatus(item.Id, next)" />
             }
-        </MudItem>
-        <MudItem xs="12" md="4">
-            <AuthorizeView Policy="@Policies.OrdersChangeStatus">
-                <MudPaper Class="lk-card pa-4" Elevation="0">
-                    <MudText Typo="Typo.h6">Süreç</MudText>
-                    @if (_order.AllowedNextStatuses.Count == 0)
-                    {
-                        <MudText Color="Color.Secondary" Class="mt-2">Bu siparişin durumu kilitli.</MudText>
-                    }
-                    else
-                    {
-                        @foreach (var next in _order.AllowedNextStatuses)
-                        {
-                            <MudButton Variant="Variant.Filled"
-                                       Color="@(next == OrderStatus.Iptal ? Color.Error : Color.Primary)"
-                                       FullWidth="true" Class="mt-2"
-                                       OnClick="() => ChangeStatus(next)">
-                                @DisplayNames.Status(next)
-                            </MudButton>
-                        }
-                    }
-                </MudPaper>
-            </AuthorizeView>
         </MudItem>
     </MudGrid>
 }
@@ -110,14 +102,14 @@ else
         }
     }
 
-    private async Task ChangeStatus(OrderStatus next)
+    private async Task ChangeItemStatus(int itemId, OrderStatus next)
     {
         if (_order is null) return;
         try
         {
-            await Orders.ChangeStatusAsync(_order.Id, next, _order.RowVersion);
+            await Orders.ChangeItemStatusAsync(_order.Id, itemId, next, _order.RowVersion);
             _order = await Orders.GetAsync(Id);
-            Snackbar.Add("Durum güncellendi.", Severity.Success);
+            Snackbar.Add("Kalem durumu güncellendi.", Severity.Success);
         }
         catch (Exception ex)
         {

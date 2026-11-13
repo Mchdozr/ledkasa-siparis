@@ -107,11 +107,28 @@ public sealed class Order
         if (!OrderStatusTransitions.CanTransition(_status, next))
             throw new DomainException($"Geçersiz durum geçişi: {DisplayNames.Status(_status)} → {DisplayNames.Status(next)}.");
 
-        _status = next;
+        foreach (var item in _items.Where(item => item.Status == _status).ToList())
+            item.TransitionTo(next);
+
+        _status = OrderStatusDerivation.From(_items.Select(item => item.Status));
         Touch(updatedByUserId, nowUtc);
     }
 
-    public bool CanEditDetails => _status is OrderStatus.Yeni or OrderStatus.Onaylandi;
+    public void TransitionItem(OrderItem item, OrderStatus next, string updatedByUserId, DateTime? nowUtc = null)
+    {
+        if (string.IsNullOrWhiteSpace(updatedByUserId))
+            throw new DomainException("Güncelleyen kullanıcı zorunludur.");
+        if (!_items.Contains(item))
+            throw new DomainException("Kalem bu siparişte yok.");
+
+        item.TransitionTo(next);
+        _status = OrderStatusDerivation.From(_items.Select(line => line.Status));
+        Touch(updatedByUserId, nowUtc);
+    }
+
+    public bool CanEditDetails =>
+        _status is OrderStatus.Yeni or OrderStatus.Onaylandi
+        && _items.All(item => item.Status is OrderStatus.Yeni or OrderStatus.Onaylandi or OrderStatus.Iptal);
 
     private void EnsureEditable()
     {
@@ -128,6 +145,7 @@ public sealed class Order
         foreach (var item in items)
         {
             item.AttachTo(this);
+            item.Adopt(_status);
             _items.Add(item);
         }
     }

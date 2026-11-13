@@ -83,6 +83,9 @@ public class OrderDetailDeleteTests : TestContext
         public Task ChangeStatusAsync(int id, OrderStatus next, DateTime rowVersion, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
+        public Task ChangeItemStatusAsync(int orderId, int itemId, OrderStatus next, DateTime rowVersion, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+
         public Task DeleteAsync(int id, DateTime rowVersion, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 

@@ -20,6 +20,10 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.Property(x => x.HeightCm).IsRequired();
         builder.Property(x => x.DepthCm).IsRequired();
         builder.Property(x => x.Side).IsRequired();
+        builder.Property(x => x.Status)
+            .HasConversion<int>()
+            .HasDefaultValue(OrderStatus.Yeni)
+            .IsRequired();
         builder.Property(x => x.Note).HasMaxLength(400);
     }
 }

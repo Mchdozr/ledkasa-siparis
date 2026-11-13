@@ -88,6 +88,44 @@ public class OrderServiceTests
         var updated = await service.GetAsync(id);
 
         updated!.Status.Should().Be(OrderStatus.Onaylandi);
+        updated.Items.Should().OnlyContain(i => i.Status == OrderStatus.Onaylandi);
+    }
+
+    [Fact]
+    public async Task ChangeItemStatus_ShouldUpdateOnlyTheChosenLine()
+    {
+        await using var store = TestDb.CreateStore();
+        var service = CreateService(store);
+        var draft = Draft("MUHAMMET");
+        draft.Items.Add(new OrderItemInput
+        {
+            ProductId = 3,
+            WidthCm = 256,
+            HeightCm = 112,
+            Quantity = 7
+        });
+
+        var id = await service.CreateAsync(draft);
+        await MoveTo(service, id, OrderStatus.Uretimde);
+        var before = await service.GetAsync(id);
+        var target = before!.Items[0];
+        var other = before.Items[1];
+
+        await service.ChangeItemStatusAsync(id, target.Id, OrderStatus.Hazir, before.RowVersion);
+        var after = await service.GetAsync(id);
+        var list = await service.ListAsync(new OrderListFilter { Search = "MUHAMMET" });
+
+        after!.Items.Single(i => i.Id == target.Id).Status.Should().Be(OrderStatus.Hazir);
+        after.Items.Single(i => i.Id == other.Id).Status.Should().Be(OrderStatus.Uretimde);
+        after.Status.Should().Be(OrderStatus.Uretimde);
+        list.Items[0].Status.Should().Be(OrderStatus.Uretimde);
+
+        await service.ChangeItemStatusAsync(id, other.Id, OrderStatus.Iptal, after.RowVersion);
+        var cancelled = await service.GetAsync(id);
+
+        cancelled!.Items.Single(i => i.Id == target.Id).Status.Should().Be(OrderStatus.Hazir);
+        cancelled.Items.Single(i => i.Id == other.Id).Status.Should().Be(OrderStatus.Iptal);
+        cancelled.Status.Should().Be(OrderStatus.Hazir);
     }
 
     [Fact]

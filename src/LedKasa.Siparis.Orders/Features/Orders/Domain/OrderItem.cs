@@ -11,6 +11,7 @@ public sealed class OrderItem
     public int DepthCm { get; private set; }
     public int Quantity { get; private set; }
     public PanelSide Side { get; private set; }
+    public OrderStatus Status { get; private set; } = OrderStatus.Yeni;
     public string? Note { get; private set; }
 
     private OrderItem()
@@ -55,5 +56,20 @@ public sealed class OrderItem
     {
         ArgumentNullException.ThrowIfNull(order);
         OrderId = order.Id;
+    }
+
+    internal void Adopt(OrderStatus status)
+    {
+        if (!Enum.IsDefined(status))
+            throw new DomainException("Kalem durumu geçersiz.");
+        Status = status;
+    }
+
+    internal void TransitionTo(OrderStatus next)
+    {
+        if (!OrderStatusTransitions.CanTransition(Status, next))
+            throw new DomainException($"Geçersiz durum geçişi: {DisplayNames.Status(Status)} → {DisplayNames.Status(next)}.");
+
+        Status = next;
     }
 }

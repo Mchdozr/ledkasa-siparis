@@ -129,6 +129,57 @@ public class OrderTests
     }
 
     [Fact]
+    public void TransitionItem_ShouldChangeOnlyThatLine_AndKeepOrderAtSlowest()
+    {
+        var readyLine = OrderItem.Create(1, 128, 144, 5, 21, PanelSide.TekYon);
+        var otherLine = OrderItem.Create(1, 96, 144, 5, 1, PanelSide.TekYon);
+        var order = Order.Create(
+            "LK-20261111-0008",
+            "MUHAMMET",
+            new DateOnly(2026, 11, 11),
+            new DateOnly(2026, 11, 13),
+            DeliveryPlace.Sirket,
+            [readyLine, otherLine],
+            "u1");
+
+        order.TransitionTo(OrderStatus.Onaylandi, "u1");
+        order.TransitionTo(OrderStatus.Uretimde, "u1");
+        order.TransitionItem(readyLine, OrderStatus.Hazir, "u1");
+
+        readyLine.Status.Should().Be(OrderStatus.Hazir);
+        otherLine.Status.Should().Be(OrderStatus.Uretimde);
+        order.Status.Should().Be(OrderStatus.Uretimde);
+
+        order.TransitionItem(otherLine, OrderStatus.Iptal, "u1");
+
+        readyLine.Status.Should().Be(OrderStatus.Hazir);
+        otherLine.Status.Should().Be(OrderStatus.Iptal);
+        order.Status.Should().Be(OrderStatus.Hazir);
+    }
+
+    [Fact]
+    public void TransitionItem_ShouldCancelOrder_OnlyWhenEveryLineIsCancelled()
+    {
+        var first = OrderItem.Create(1, 128, 144, 5, 21, PanelSide.TekYon);
+        var second = OrderItem.Create(1, 256, 112, 5, 7, PanelSide.TekYon);
+        var order = Order.Create(
+            "LK-20261111-0008",
+            "MUHAMMET",
+            new DateOnly(2026, 11, 11),
+            new DateOnly(2026, 11, 13),
+            DeliveryPlace.Sirket,
+            [first, second],
+            "u1");
+
+        order.TransitionItem(first, OrderStatus.Iptal, "u1");
+        order.Status.Should().Be(OrderStatus.Yeni);
+        second.Status.Should().Be(OrderStatus.Yeni);
+
+        order.TransitionItem(second, OrderStatus.Iptal, "u1");
+        order.Status.Should().Be(OrderStatus.Iptal);
+    }
+
+    [Fact]
     public void Update_ShouldBeBlocked_AfterProduction()
     {
         var order = OrderFactory.Create();

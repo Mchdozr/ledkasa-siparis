@@ -22,3 +22,16 @@ public static class OrderStatusTransitions
         return Map.TryGetValue(from, out var allowed) ? allowed : [];
     }
 }
+
+public static class OrderStatusDerivation
+{
+    public static OrderStatus From(IEnumerable<OrderStatus> statuses)
+    {
+        var list = statuses.ToList();
+        if (list.Count == 0)
+            throw new DomainException("Siparişte en az bir kalem olmalıdır.");
+
+        var active = list.Where(status => status != OrderStatus.Iptal).ToList();
+        return active.Count == 0 ? OrderStatus.Iptal : active.Min();
+    }
+}
