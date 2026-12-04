@@ -37,5 +37,5 @@ public static class DisplayNames
     };
 
     public static string Size(int widthCm, int heightCm, int depthCm) =>
-        $"{widthCm} × {heightCm} × {depthCm} cm";
+        $"{heightCm} × {widthCm} × {depthCm} cm";
 }

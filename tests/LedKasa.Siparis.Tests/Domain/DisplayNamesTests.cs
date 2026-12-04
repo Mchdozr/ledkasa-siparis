@@ -24,4 +24,10 @@ public class DisplayNamesTests
     {
         DisplayNames.Status(OrderStatus.Iptal).Should().Be("İptal");
     }
+
+    [Fact]
+    public void Size_ShouldShowVerticalThenHorizontalThenDepth()
+    {
+        DisplayNames.Size(widthCm: 16, heightCm: 64, depthCm: 5).Should().Be("64 × 16 × 5 cm");
+    }
 }
