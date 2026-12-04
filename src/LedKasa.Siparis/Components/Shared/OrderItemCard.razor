@@ -7,7 +7,7 @@
         <div class="lk-line-preview-facts">
             <div>
                 <span>Ölçü</span>
-                <strong>@DisplayNames.Size(Item.WidthCm, Item.HeightCm, Item.DepthCm, VerticalFirst)</strong>
+                <strong>@DisplayNames.Size(Item.WidthCm, Item.HeightCm, Item.DepthCm)</strong>
             </div>
             <div>
                 <span>Yön</span>
@@ -55,6 +55,5 @@
 
 @code {
     [Parameter, EditorRequired] public OrderItemDto Item { get; set; } = default!;
-    [Parameter] public bool VerticalFirst { get; set; }
     [Parameter] public EventCallback<OrderStatus> OnChangeStatus { get; set; }
 }

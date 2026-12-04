@@ -92,7 +92,7 @@ internal sealed class ReportService : IReportService
             ItemCount = o.Items.Count,
             TotalQuantity = o.Items.Sum(i => i.Quantity),
             ItemSummary = string.Join(" · ", o.Items.Select(i =>
-                $"{i.Product?.Name ?? "Ürün"} {DisplayNames.Measure(i.WidthCm, i.HeightCm, i.DepthCm, DisplayNames.VerticalFirst(o.CreatedAtUtc), "x")} {DisplayNames.Side(i.Side)} x{i.Quantity}")),
+                $"{i.Product?.Name ?? "Ürün"} {DisplayNames.Measure(i.WidthCm, i.HeightCm, i.DepthCm, "x")} {DisplayNames.Side(i.Side)} x{i.Quantity}")),
             Notes = includeNotes ? o.Notes : null
         }).ToList();
 
