@@ -36,7 +36,8 @@ public class OrderItemCardTests : TestContext
         };
 
         var cut = RenderComponent<OrderItemCard>(p => p
-            .Add(x => x.Item, item));
+            .Add(x => x.Item, item)
+            .Add(x => x.VerticalFirst, true));
 
         cut.Markup.Should().Contain("CNC LED Kasa");
         cut.Markup.Should().Contain("Ölçü");

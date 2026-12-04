@@ -70,7 +70,7 @@ else
 
             @foreach (var item in _order.Items)
             {
-                <OrderItemCard Item="item" OnChangeStatus="next => ChangeItemStatus(item.Id, next)" />
+                <OrderItemCard Item="item" VerticalFirst="DisplayNames.VerticalFirst(_order.CreatedAtUtc)" OnChangeStatus="next => ChangeItemStatus(item.Id, next)" />
             }
         </MudItem>
     </MudGrid>

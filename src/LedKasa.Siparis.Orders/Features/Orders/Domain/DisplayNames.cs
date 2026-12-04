@@ -36,6 +36,17 @@ public static class DisplayNames
         _ => "—"
     };
 
-    public static string Size(int widthCm, int heightCm, int depthCm) =>
-        $"{heightCm} × {widthCm} × {depthCm} cm";
+    public static readonly DateTime VerticalFirstSinceUtc = new(2026, 12, 4, 12, 55, 0, DateTimeKind.Utc);
+
+    public static bool VerticalFirst(DateTime createdAtUtc) => createdAtUtc >= VerticalFirstSinceUtc;
+
+    public static string Size(int widthCm, int heightCm, int depthCm, bool verticalFirst = false) =>
+        Measure(widthCm, heightCm, depthCm, verticalFirst, " × ");
+
+    public static string Measure(int widthCm, int heightCm, int depthCm, bool verticalFirst, string separator)
+    {
+        var first = verticalFirst ? heightCm : widthCm;
+        var second = verticalFirst ? widthCm : heightCm;
+        return $"{first}{separator}{second}{separator}{depthCm} cm";
+    }
 }

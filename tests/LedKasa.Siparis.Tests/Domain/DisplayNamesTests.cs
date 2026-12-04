@@ -26,8 +26,17 @@ public class DisplayNamesTests
     }
 
     [Fact]
-    public void Size_ShouldShowVerticalThenHorizontalThenDepth()
+    public void Size_BeforeCutoff_KeepsHorizontalFirst()
     {
-        DisplayNames.Size(widthCm: 16, heightCm: 64, depthCm: 5).Should().Be("64 × 16 × 5 cm");
+        var created = DisplayNames.VerticalFirstSinceUtc.AddMinutes(-1);
+        DisplayNames.VerticalFirst(created).Should().BeFalse();
+        DisplayNames.Size(widthCm: 64, heightCm: 16, depthCm: 5).Should().Be("64 × 16 × 5 cm");
+    }
+
+    [Fact]
+    public void Size_AfterCutoff_ShowsVerticalThenHorizontalThenDepth()
+    {
+        DisplayNames.VerticalFirst(DisplayNames.VerticalFirstSinceUtc).Should().BeTrue();
+        DisplayNames.Size(widthCm: 16, heightCm: 64, depthCm: 5, verticalFirst: true).Should().Be("64 × 16 × 5 cm");
     }
 }

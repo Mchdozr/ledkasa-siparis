@@ -67,7 +67,7 @@ else
             <div class="lk-item-lines mb-3">
                 <div class="lk-item-line">
                     <span>Ölçü</span>
-                    <strong>@DisplayNames.Size(item.WidthCm, item.HeightCm, item.DepthCm)</strong>
+                    <strong>@DisplayNames.Size(item.WidthCm, item.HeightCm, item.DepthCm, _verticalFirst)</strong>
                 </div>
                 <div class="lk-item-line">
                     <span>Yön</span>
@@ -87,14 +87,28 @@ else
                         }
                     </MudSelect>
                 </MudItem>
-                <MudItem xs="4" md="2">
-                    <MudNumericField T="int" @bind-Value="item.HeightCm" Label="Dikey (cm)" Variant="Variant.Outlined"
-                                    Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
-                </MudItem>
-                <MudItem xs="4" md="2">
-                    <MudNumericField T="int" @bind-Value="item.WidthCm" Label="Yatay (cm)" Variant="Variant.Outlined"
-                                    Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
-                </MudItem>
+                @if (_verticalFirst)
+                {
+                    <MudItem xs="4" md="2">
+                        <MudNumericField T="int" @bind-Value="item.HeightCm" Label="Dikey (cm)" Variant="Variant.Outlined"
+                                        Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
+                    </MudItem>
+                    <MudItem xs="4" md="2">
+                        <MudNumericField T="int" @bind-Value="item.WidthCm" Label="Yatay (cm)" Variant="Variant.Outlined"
+                                        Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
+                    </MudItem>
+                }
+                else
+                {
+                    <MudItem xs="4" md="2">
+                        <MudNumericField T="int" @bind-Value="item.WidthCm" Label="Yatay (cm)" Variant="Variant.Outlined"
+                                        Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
+                    </MudItem>
+                    <MudItem xs="4" md="2">
+                        <MudNumericField T="int" @bind-Value="item.HeightCm" Label="Dikey (cm)" Variant="Variant.Outlined"
+                                        Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
+                    </MudItem>
+                }
                 <MudItem xs="4" md="2">
                     <MudNumericField T="int" @bind-Value="item.DepthCm" Label="Derinlik / Kalınlık (cm)" Variant="Variant.Outlined"
                                     Min="1" HideSpinButtons="true" Immediate="true" Format="0" />
@@ -138,6 +152,7 @@ else
     private DateTime? _deliveryDate;
     private IReadOnlyList<ProductDto> _products = [];
     private DateTime _rowVersion;
+    private bool _verticalFirst = true;
     private bool _saving;
     private bool _loaded;
     private bool _loadError;
@@ -194,6 +209,7 @@ else
                 Note = i.Note
             }).ToList();
             _rowVersion = existing.RowVersion;
+            _verticalFirst = DisplayNames.VerticalFirst(existing.CreatedAtUtc);
             _orderDate = existing.OrderDate.ToDateTime(TimeOnly.MinValue);
             _deliveryDate = existing.DeliveryDate.ToDateTime(TimeOnly.MinValue);
             _loaded = true;
