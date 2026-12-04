@@ -28,6 +28,6 @@ public class DisplayNamesTests
     [Fact]
     public void Size_ShowsVerticalThenHorizontalThenDepth()
     {
-        DisplayNames.Size(widthCm: 11, heightCm: 10, depthCm: 5).Should().Be("10 × 11 × 5 cm");
+        DisplayNames.Size(widthCm: 2222, heightCm: 3333, depthCm: 1111).Should().Be("3333 dikey × 2222 yatay × 1111 derinlik cm");
     }
 }

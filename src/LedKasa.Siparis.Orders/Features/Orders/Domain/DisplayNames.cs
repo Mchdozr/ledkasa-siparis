@@ -37,7 +37,7 @@ public static class DisplayNames
     };
 
     public static string Size(int widthCm, int heightCm, int depthCm) =>
-        Measure(widthCm, heightCm, depthCm, " × ");
+        $"{heightCm} dikey × {widthCm} yatay × {depthCm} derinlik cm";
 
     public static string Measure(int widthCm, int heightCm, int depthCm, string separator) =>
         $"{heightCm}{separator}{widthCm}{separator}{depthCm} cm";
