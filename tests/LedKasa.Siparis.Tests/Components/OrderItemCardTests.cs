@@ -40,7 +40,7 @@ public class OrderItemCardTests : TestContext
 
         cut.Markup.Should().Contain("CNC LED Kasa");
         cut.Markup.Should().Contain("Ölçü");
-        cut.Markup.Should().Contain("12 dikey × 123 yatay × 5 derinlik cm");
+        cut.Markup.Should().Contain("12 × 123 × 5 cm");
         cut.Markup.Should().Contain("Yön");
         cut.Markup.Should().Contain("Tek yön");
         cut.Markup.Should().Contain("Adet");
